@@ -1,0 +1,92 @@
+{
+  "label": {
+    "mkvtoolnix": "MKVToolNix:",
+    "add_mkv": "Add MKV:",
+    "input_files": "Input Files",
+    "info": "Info:",
+    "output": "Output:",
+    "use_source": "Use Source",
+    "chapter": "Chapter:",
+    "extract": "Extract:",
+    "duration": "Duration: {value}"
+  },
+  "button": {
+    "add": "Add",
+    "add_file": "Add File...",
+    "browse": "Browse...",
+    "remove": "Remove",
+    "check_all": "Check All",
+    "uncheck_all": "Uncheck All",
+    "remove_all": "Remove All",
+    "extract": "Extract",
+    "abort": "Abort"
+  },
+  "placeholder": {
+    "add_file_path": "Type or paste MKV file path, then click Add...",
+    "mkvtoolnix_path": "Path to MKVToolNix directory...",
+    "output_dir": "Output directory..."
+  },
+  "status": {
+    "ready": "Ready",
+    "enter_file_path": "Please enter a file path first.",
+    "file_not_found": "File not found: {path}",
+    "mkvtoolnix_not_set": "MKVToolNix path not set!",
+    "set_mkvtoolnix_first": "Please set MKVToolNix path first!",
+    "loading_file": "Loading {path}...",
+    "loaded_file": "Loaded: {name}",
+    "error": "Error: {msg}",
+    "no_file_selected": "No file selected",
+    "no_files_loaded": "No files loaded!",
+    "nothing_to_extract": "Nothing to extract for selected mode and items.",
+    "extracting": "Extracting...",
+    "extraction_complete": "Extraction complete!",
+    "aborted": "Aborted",
+    "progress_percent": "{value}%"
+  },
+  "hint": {
+    "drop_files": "Drop MKV files here or click \"Add File...\""
+  },
+  "track_type": {
+    "video": "Video",
+    "audio": "Audio",
+    "subtitles": "Subtitles"
+  },
+  "track": {
+    "prefix": "Track {id}",
+    "audio_info": "{rate}Hz {channels}ch",
+    "delay": "delay {ms}ms",
+    "flag_default": "[Default]",
+    "flag_forced": "[Forced]"
+  },
+  "chapter": {
+    "display": "Chapters ({count} entries)"
+  },
+  "attachment": {
+    "display": "Attachment {id} \"{name}\" ({mime}, {size} bytes)"
+  },
+  "extraction_mode": {
+    "tracks": "Tracks",
+    "timecodes": "Timecodes",
+    "tags": "Tags",
+    "cue_sheet": "Cue Sheet",
+    "cues": "Cues",
+    "tracks_and_timecodes": "Tracks + Timecodes",
+    "tracks_and_cues": "Tracks + Cues",
+    "tracks_cues_timecodes": "Tracks + Cues + Timecodes",
+    "chapters": "Chapters",
+    "attachments": "Attachments"
+  },
+  "chapter_type": {
+    "xml": "XML",
+    "ogm": "OGM",
+    "cue": "CUE"
+  },
+  "error": {
+    "mkvmerge_run_failed": "Failed to run mkvmerge: {msg}",
+    "mkvmerge_failed": "mkvmerge failed: {msg}",
+    "json_parse_failed": "Failed to parse JSON: {msg}",
+    "mkvextract_run_failed": "Failed to run mkvextract: {msg}",
+    "mkvextract_wait_failed": "Failed to wait on mkvextract: {msg}",
+    "mkvextract_exit_code": "mkvextract exited with code {code}"
+  }
+}

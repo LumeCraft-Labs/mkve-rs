@@ -1,0 +1,92 @@
+{
+  "label": {
+    "mkvtoolnix": "MKVToolNix：",
+    "add_mkv": "添加 MKV：",
+    "input_files": "输入文件",
+    "info": "信息：",
+    "output": "输出：",
+    "use_source": "使用源目录",
+    "chapter": "章节：",
+    "extract": "提取：",
+    "duration": "时长：{value}"
+  },
+  "button": {
+    "add": "添加",
+    "add_file": "添加文件...",
+    "browse": "浏览...",
+    "remove": "移除",
+    "check_all": "全选",
+    "uncheck_all": "取消全选",
+    "remove_all": "全部移除",
+    "extract": "提取",
+    "abort": "中止"
+  },
+  "placeholder": {
+    "add_file_path": "输入或粘贴 MKV 文件路径，然后点击「添加」...",
+    "mkvtoolnix_path": "MKVToolNix 安装目录路径...",
+    "output_dir": "输出目录..."
+  },
+  "status": {
+    "ready": "就绪",
+    "enter_file_path": "请先输入文件路径。",
+    "file_not_found": "文件未找到：{path}",
+    "mkvtoolnix_not_set": "未设置 MKVToolNix 路径！",
+    "set_mkvtoolnix_first": "请先设置 MKVToolNix 路径！",
+    "loading_file": "正在加载 {path}...",
+    "loaded_file": "已加载：{name}",
+    "error": "错误：{msg}",
+    "no_file_selected": "未选择文件",
+    "no_files_loaded": "没有已加载的文件！",
+    "nothing_to_extract": "所选模式和项目没有可提取的内容。",
+    "extracting": "正在提取...",
+    "extraction_complete": "提取完成！",
+    "aborted": "已中止",
+    "progress_percent": "{value}%"
+  },
+  "hint": {
+    "drop_files": "将 MKV 文件拖放到此处或点击「添加文件...」"
+  },
+  "track_type": {
+    "video": "视频",
+    "audio": "音频",
+    "subtitles": "字幕"
+  },
+  "track": {
+    "prefix": "轨道 {id}",
+    "audio_info": "{rate}Hz {channels}声道",
+    "delay": "延迟 {ms}ms",
+    "flag_default": "[默认]",
+    "flag_forced": "[强制]"
+  },
+  "chapter": {
+    "display": "章节（{count} 个条目）"
+  },
+  "attachment": {
+    "display": "附件 {id} \"{name}\"（{mime}，{size} 字节）"
+  },
+  "extraction_mode": {
+    "tracks": "轨道",
+    "timecodes": "时间码",
+    "tags": "标签",
+    "cue_sheet": "Cue Sheet",
+    "cues": "Cues",
+    "tracks_and_timecodes": "轨道 + 时间码",
+    "tracks_and_cues": "轨道 + Cues",
+    "tracks_cues_timecodes": "轨道 + Cues + 时间码",
+    "chapters": "章节",
+    "attachments": "附件"
+  },
+  "chapter_type": {
+    "xml": "XML",
+    "ogm": "OGM",
+    "cue": "CUE"
+  },
+  "error": {
+    "mkvmerge_run_failed": "运行 mkvmerge 失败：{msg}",
+    "mkvmerge_failed": "mkvmerge 执行失败：{msg}",
+    "json_parse_failed": "JSON 解析失败：{msg}",
+    "mkvextract_run_failed": "运行 mkvextract 失败：{msg}",
+    "mkvextract_wait_failed": "等待 mkvextract 失败：{msg}",
+    "mkvextract_exit_code": "mkvextract 退出码 {code}"
+  }
+}

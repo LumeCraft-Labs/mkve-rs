@@ -1,0 +1,92 @@
+{
+  "label": {
+    "mkvtoolnix": "MKVToolNix：",
+    "add_mkv": "新增 MKV：",
+    "input_files": "輸入檔案",
+    "info": "資訊：",
+    "output": "輸出：",
+    "use_source": "使用來源目錄",
+    "chapter": "章節：",
+    "extract": "擷取：",
+    "duration": "時長：{value}"
+  },
+  "button": {
+    "add": "新增",
+    "add_file": "新增檔案...",
+    "browse": "瀏覽...",
+    "remove": "移除",
+    "check_all": "全選",
+    "uncheck_all": "取消全選",
+    "remove_all": "全部移除",
+    "extract": "擷取",
+    "abort": "中止"
+  },
+  "placeholder": {
+    "add_file_path": "輸入或貼上 MKV 檔案路徑，然後點擊「新增」...",
+    "mkvtoolnix_path": "MKVToolNix 安裝目錄路徑...",
+    "output_dir": "輸出目錄..."
+  },
+  "status": {
+    "ready": "就緒",
+    "enter_file_path": "請先輸入檔案路徑。",
+    "file_not_found": "找不到檔案：{path}",
+    "mkvtoolnix_not_set": "未設定 MKVToolNix 路徑！",
+    "set_mkvtoolnix_first": "請先設定 MKVToolNix 路徑！",
+    "loading_file": "正在載入 {path}...",
+    "loaded_file": "已載入：{name}",
+    "error": "錯誤：{msg}",
+    "no_file_selected": "未選擇檔案",
+    "no_files_loaded": "沒有已載入的檔案！",
+    "nothing_to_extract": "所選模式和項目沒有可擷取的內容。",
+    "extracting": "正在擷取...",
+    "extraction_complete": "擷取完成！",
+    "aborted": "已中止",
+    "progress_percent": "{value}%"
+  },
+  "hint": {
+    "drop_files": "將 MKV 檔案拖放至此處或點擊「新增檔案...」"
+  },
+  "track_type": {
+    "video": "視訊",
+    "audio": "音訊",
+    "subtitles": "字幕"
+  },
+  "track": {
+    "prefix": "軌道 {id}",
+    "audio_info": "{rate}Hz {channels}聲道",
+    "delay": "延遲 {ms}ms",
+    "flag_default": "[預設]",
+    "flag_forced": "[強制]"
+  },
+  "chapter": {
+    "display": "章節（{count} 個條目）"
+  },
+  "attachment": {
+    "display": "附件 {id} \"{name}\"（{mime}，{size} 位元組）"
+  },
+  "extraction_mode": {
+    "tracks": "軌道",
+    "timecodes": "時間碼",
+    "tags": "標籤",
+    "cue_sheet": "Cue Sheet",
+    "cues": "Cues",
+    "tracks_and_timecodes": "軌道 + 時間碼",
+    "tracks_and_cues": "軌道 + Cues",
+    "tracks_cues_timecodes": "軌道 + Cues + 時間碼",
+    "chapters": "章節",
+    "attachments": "附件"
+  },
+  "chapter_type": {
+    "xml": "XML",
+    "ogm": "OGM",
+    "cue": "CUE"
+  },
+  "error": {
+    "mkvmerge_run_failed": "執行 mkvmerge 失敗：{msg}",
+    "mkvmerge_failed": "mkvmerge 執行失敗：{msg}",
+    "json_parse_failed": "JSON 解析失敗：{msg}",
+    "mkvextract_run_failed": "執行 mkvextract 失敗：{msg}",
+    "mkvextract_wait_failed": "等待 mkvextract 失敗：{msg}",
+    "mkvextract_exit_code": "mkvextract 結束碼 {code}"
+  }
+}
