@@ -3,35 +3,35 @@
 use std::collections::HashMap;
 
 use serde_json::Value;
-use yororen_ui::i18n::{I18n, Locale, TranslationMap};
 
 /// All supported app locales — embedded at compile time.
 const LOCALE_EN: &str = include_str!("../locales/en.json");
 const LOCALE_ZH_CN: &str = include_str!("../locales/zh-CN.json");
 const LOCALE_ZH_TW: &str = include_str!("../locales/zh-TW.json");
 
-/// Supported locale tags and their JSON content.
-const LOCALES: &[(&str, &str)] = &[
-    ("en", LOCALE_EN),
-    ("zh-CN", LOCALE_ZH_CN),
-    ("zh-TW", LOCALE_ZH_TW),
-];
+#[derive(Clone, Debug)]
+pub struct I18n {
+    locale: &'static str,
+    translations: HashMap<String, String>,
+}
 
 /// Initialize i18n with the detected system locale.
 pub fn init_i18n() -> I18n {
     let system_tag = detect_system_locale();
     let locale = resolve_locale(&system_tag);
-    let mut i18n = I18n::with_locale(locale);
-
-    for &(tag, json) in LOCALES {
-        if let Ok(loc) = Locale::new(tag) {
-            if let Ok(map) = parse_json(json) {
-                i18n.load_translations(loc, map);
-            }
-        }
+    let mut translations =
+        parse_json(LOCALE_EN).expect("embedded English translations must be valid");
+    if locale != "en" {
+        translations.extend(
+            parse_json(locale_json(locale)).unwrap_or_else(|error| {
+                panic!("embedded {locale} translations are invalid: {error}")
+            }),
+        );
     }
-
-    i18n
+    I18n {
+        locale,
+        translations,
+    }
 }
 
 /// Detect the system's preferred language tag (BCP 47).
@@ -61,7 +61,7 @@ fn detect_system_locale() -> String {
 }
 
 /// Map a system locale tag to one of our supported Locale values.
-fn resolve_locale(system_tag: &str) -> Locale {
+fn resolve_locale(system_tag: &str) -> &'static str {
     let tag = system_tag.to_lowercase();
 
     if tag.starts_with("zh-tw")
@@ -69,42 +69,74 @@ fn resolve_locale(system_tag: &str) -> Locale {
         || tag.starts_with("zh-hk")
         || tag.starts_with("zh-mo")
     {
-        Locale::new("zh-TW").unwrap()
+        "zh-TW"
     } else if tag.starts_with("zh") {
-        Locale::new("zh-CN").unwrap()
+        "zh-CN"
     } else {
-        Locale::new("en").unwrap()
+        "en"
     }
 }
 
-/// Helper: translate a key with placeholder arguments.
-pub fn t_args(cx: &gpui::App, key: &str, args: &[(&str, &str)]) -> String {
-    let map: HashMap<&str, &str> = args.iter().copied().collect();
-    use yororen_ui::i18n::Translate;
-    cx.t_with_args(key, &map).to_string()
+fn locale_json(locale: &str) -> &'static str {
+    match locale {
+        "zh-CN" => LOCALE_ZH_CN,
+        "zh-TW" => LOCALE_ZH_TW,
+        _ => LOCALE_EN,
+    }
 }
 
-fn parse_json(json: &str) -> Result<TranslationMap, String> {
+impl I18n {
+    pub fn t(&self, key: &str) -> String {
+        self.translations
+            .get(key)
+            .cloned()
+            .unwrap_or_else(|| key.to_string())
+    }
+
+    pub fn t_args(&self, key: &str, args: &[(&str, &str)]) -> String {
+        let mut value = self.t(key);
+        for (name, replacement) in args {
+            value = value.replace(&format!("{{{name}}}"), replacement);
+        }
+        value
+    }
+
+    pub fn cpui_locale(&self) -> cpui::Locale {
+        match self.locale {
+            "zh-CN" => cpui::Locale::zh_cn(),
+            "zh-TW" => cpui::Locale::zh_tw(),
+            _ => cpui::Locale::en(),
+        }
+    }
+}
+
+fn parse_json(json: &str) -> Result<HashMap<String, String>, String> {
     let value: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
-    parse_json_value(value)
+    let mut translations = HashMap::new();
+    flatten_json("", value, &mut translations)?;
+    Ok(translations)
 }
 
-fn parse_json_value(value: Value) -> Result<TranslationMap, String> {
-    let mut map = TranslationMap::new();
+fn flatten_json(
+    prefix: &str,
+    value: Value,
+    translations: &mut HashMap<String, String>,
+) -> Result<(), String> {
     match value {
         Value::Object(obj) => {
             for (key, val) in obj {
-                match val {
-                    Value::String(s) => map.insert(&key, &s),
-                    Value::Object(nested) => {
-                        let nested_map = parse_json_value(Value::Object(nested))?;
-                        map.insert_nested(&key, nested_map);
-                    }
-                    _ => {}
-                }
+                let full_key = if prefix.is_empty() {
+                    key
+                } else {
+                    format!("{prefix}.{key}")
+                };
+                flatten_json(&full_key, val, translations)?;
             }
         }
-        _ => return Err("Expected JSON object".to_string()),
+        Value::String(value) => {
+            translations.insert(prefix.to_string(), value);
+        }
+        _ => return Err(format!("translation {prefix:?} is not a string or object")),
     }
-    Ok(map)
+    Ok(())
 }

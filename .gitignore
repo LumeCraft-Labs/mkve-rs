@@ -1,0 +1,14 @@
+/target/
+/.venv/
+
+.vscode/
+.idea/
+.vs/
+
+*.pdb
+*.ilk
+*.log
+
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,88 +1,145 @@
-//! Global application state using Arc<Mutex<T>> pattern for yororen-ui.
+//! Application state owned by the immediate-mode UI.
 
 use std::collections::HashSet;
-use std::sync::{Arc, Mutex};
-
-use gpui::{EntityId, Global};
 
 use crate::model::*;
 
 pub struct AppState {
     /// Path to MKVToolNix installation directory.
-    pub mkvtoolnix_path: Arc<Mutex<String>>,
+    pub mkvtoolnix_path: String,
 
     /// All loaded MKV files.
-    pub mkv_files: Arc<Mutex<Vec<MkvFile>>>,
+    pub mkv_files: Vec<MkvFile>,
 
     /// Set of checked (selected for extraction) segment IDs.
     /// Format: "file_idx:segment_idx" or "file_idx:all"
-    pub checked_items: Arc<Mutex<HashSet<String>>>,
+    pub checked_items: HashSet<String>,
 
     /// Index of the currently selected file in the tree (for showing info).
-    pub selected_file_index: Arc<Mutex<Option<usize>>>,
+    pub selected_file_index: Option<usize>,
+
+    /// Index of the selected segment within the selected file.
+    pub selected_segment_index: Option<usize>,
 
     /// Output directory path.
-    pub output_dir: Arc<Mutex<String>>,
+    pub output_dir: String,
 
     /// Whether to use source file directory as output.
-    pub use_source_dir: Arc<Mutex<bool>>,
+    pub use_source_dir: bool,
 
     /// Current extraction mode.
-    pub extraction_mode: Arc<Mutex<ExtractionMode>>,
+    pub extraction_mode: ExtractionMode,
 
     /// Chapter output format.
-    pub chapter_type: Arc<Mutex<ChapterType>>,
+    pub chapter_type: ChapterType,
 
     /// Current progress (0-100).
-    pub progress: Arc<Mutex<u8>>,
+    pub progress: u8,
 
     /// Status message.
-    pub status_message: Arc<Mutex<String>>,
+    pub status_message: String,
 
     /// Whether extraction is currently running.
-    pub is_extracting: Arc<Mutex<bool>>,
+    pub is_extracting: bool,
 
     /// Log messages.
-    pub log_messages: Arc<Mutex<Vec<String>>>,
+    pub log_messages: Vec<String>,
 
     /// Text input for adding file paths.
-    pub add_file_input: Arc<Mutex<String>>,
+    pub add_file_input: String,
 
     /// Set of file indices whose tree nodes are expanded.
-    pub expanded_files: Arc<Mutex<HashSet<usize>>>,
-
-    /// Whether the chapter type dropdown menu is open.
-    pub chapter_menu_open: Arc<Mutex<bool>>,
-
-    /// Whether the extraction mode dropdown menu is open.
-    pub extract_menu_open: Arc<Mutex<bool>>,
-
-    /// Entity ID for re-render notifications (required by yororen-ui pattern).
-    pub notify_entity: Arc<Mutex<Option<EntityId>>>,
+    pub expanded_files: HashSet<usize>,
 }
 
-impl Clone for AppState {
-    fn clone(&self) -> Self {
-        Self {
-            mkvtoolnix_path: self.mkvtoolnix_path.clone(),
-            mkv_files: self.mkv_files.clone(),
-            checked_items: self.checked_items.clone(),
-            selected_file_index: self.selected_file_index.clone(),
-            output_dir: self.output_dir.clone(),
-            use_source_dir: self.use_source_dir.clone(),
-            extraction_mode: self.extraction_mode.clone(),
-            chapter_type: self.chapter_type.clone(),
-            progress: self.progress.clone(),
-            status_message: self.status_message.clone(),
-            is_extracting: self.is_extracting.clone(),
-            log_messages: self.log_messages.clone(),
-            add_file_input: self.add_file_input.clone(),
-            expanded_files: self.expanded_files.clone(),
-            chapter_menu_open: self.chapter_menu_open.clone(),
-            extract_menu_open: self.extract_menu_open.clone(),
-            notify_entity: self.notify_entity.clone(),
+impl AppState {
+    pub fn add_file(&mut self, file: MkvFile) {
+        let file_index = self.mkv_files.len();
+        for segment_index in 0..file.segments.len() {
+            self.checked_items
+                .insert(format!("{file_index}:{segment_index}"));
+        }
+        self.expanded_files.insert(file_index);
+        self.mkv_files.push(file);
+    }
+
+    pub fn check_all(&mut self, check: bool) {
+        if !check {
+            self.checked_items.clear();
+            return;
+        }
+        for (file_index, file) in self.mkv_files.iter().enumerate() {
+            for segment_index in 0..file.segments.len() {
+                self.checked_items
+                    .insert(format!("{file_index}:{segment_index}"));
+            }
         }
     }
+
+    pub fn remove_selected(&mut self) -> bool {
+        let Some(index) = self.selected_file_index else {
+            return false;
+        };
+        if index >= self.mkv_files.len() {
+            self.selected_file_index = None;
+            self.selected_segment_index = None;
+            return false;
+        }
+
+        self.mkv_files.remove(index);
+        reindex_keys(&mut self.checked_items, index);
+        self.reindex_expanded_files(index);
+        self.selected_segment_index = None;
+
+        self.selected_file_index = match self.mkv_files.len() {
+            0 => None,
+            len if index >= len => Some(len - 1),
+            _ => Some(index),
+        };
+        true
+    }
+
+    pub fn clear_files(&mut self) {
+        self.mkv_files.clear();
+        self.checked_items.clear();
+        self.expanded_files.clear();
+        self.selected_file_index = None;
+        self.selected_segment_index = None;
+    }
+
+    fn reindex_expanded_files(&mut self, removed_index: usize) {
+        let old = std::mem::take(&mut self.expanded_files);
+        self.expanded_files = old
+            .into_iter()
+            .filter_map(|index| {
+                if index < removed_index {
+                    Some(index)
+                } else if index > removed_index {
+                    Some(index - 1)
+                } else {
+                    None
+                }
+            })
+            .collect();
+    }
+}
+
+fn reindex_keys(checked: &mut HashSet<String>, removed_index: usize) {
+    let old = std::mem::take(checked);
+    *checked = old
+        .into_iter()
+        .filter_map(|key| {
+            let (file_index, segment_index) = key.split_once(':')?;
+            let file_index = file_index.parse::<usize>().ok()?;
+            if file_index < removed_index {
+                Some(format!("{file_index}:{segment_index}"))
+            } else if file_index > removed_index {
+                Some(format!("{}:{segment_index}", file_index - 1))
+            } else {
+                None
+            }
+        })
+        .collect();
 }
 
 impl Default for AppState {
@@ -92,36 +149,21 @@ impl Default for AppState {
             .unwrap_or_default();
 
         Self {
-            mkvtoolnix_path: Arc::new(Mutex::new(mkvtoolnix_path)),
-            mkv_files: Arc::new(Mutex::new(Vec::new())),
-            checked_items: Arc::new(Mutex::new(HashSet::new())),
-            selected_file_index: Arc::new(Mutex::new(None)),
-            output_dir: Arc::new(Mutex::new(String::new())),
-            use_source_dir: Arc::new(Mutex::new(true)),
-            extraction_mode: Arc::new(Mutex::new(ExtractionMode::Tracks)),
-            chapter_type: Arc::new(Mutex::new(ChapterType::Xml)),
-            progress: Arc::new(Mutex::new(0)),
-            status_message: Arc::new(Mutex::new(String::new())),
-            is_extracting: Arc::new(Mutex::new(false)),
-            log_messages: Arc::new(Mutex::new(Vec::new())),
-            add_file_input: Arc::new(Mutex::new(String::new())),
-            expanded_files: Arc::new(Mutex::new(HashSet::new())),
-            chapter_menu_open: Arc::new(Mutex::new(false)),
-            extract_menu_open: Arc::new(Mutex::new(false)),
-            notify_entity: Arc::new(Mutex::new(None)),
+            mkvtoolnix_path,
+            mkv_files: Vec::new(),
+            checked_items: HashSet::new(),
+            selected_file_index: None,
+            selected_segment_index: None,
+            output_dir: String::new(),
+            use_source_dir: true,
+            extraction_mode: ExtractionMode::Tracks,
+            chapter_type: ChapterType::Xml,
+            progress: 0,
+            status_message: String::new(),
+            is_extracting: false,
+            log_messages: Vec::new(),
+            add_file_input: String::new(),
+            expanded_files: HashSet::new(),
         }
-    }
-}
-
-impl Global for AppState {}
-
-/// Helper: notify the main app view to re-render.
-pub fn notify_app(cx: &mut gpui::App) {
-    let id = {
-        let state = cx.global::<AppState>();
-        *state.notify_entity.lock().unwrap()
-    };
-    if let Some(id) = id {
-        cx.notify(id);
     }
 }

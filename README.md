@@ -8,7 +8,8 @@ mkvextract 的 GUI 前端。
 
 ## 依赖
 
-运行前需安装 [MKVToolNix](https://mkvtoolnix.download/)，确保 `mkvmerge` 和 `mkvextract` 在 PATH 中。
+运行前需安装 [MKVToolNix](https://mkvtoolnix.download/)。  
+程序会自动检测常见安装目录，也可在界面中指定 `mkvmerge.exe` 和 `mkvextract.exe` 所在目录。
 
 ## 许可证
 

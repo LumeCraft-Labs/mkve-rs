@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+*.ico binary
+*.png binary
+*.mkv binary
+*.mka binary
+*.mks binary
+*.avi binary
+*.wav binary

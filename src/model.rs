@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use yororen_ui::i18n::Translate;
+use crate::i18n::I18n;
 
 /// The type of an MKV track.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -13,11 +13,11 @@ pub enum TrackType {
 }
 
 impl TrackType {
-    pub fn display(&self, cx: &gpui::App) -> String {
+    pub fn display(&self, i18n: &I18n) -> String {
         match self {
-            TrackType::Video => cx.t("track_type.video").to_string(),
-            TrackType::Audio => cx.t("track_type.audio").to_string(),
-            TrackType::Subtitles => cx.t("track_type.subtitles").to_string(),
+            TrackType::Video => i18n.t("track_type.video"),
+            TrackType::Audio => i18n.t("track_type.audio"),
+            TrackType::Subtitles => i18n.t("track_type.subtitles"),
         }
     }
 }
@@ -45,9 +45,9 @@ pub struct MkvTrack {
 }
 
 impl MkvTrack {
-    pub fn display_text(&self, cx: &gpui::App) -> String {
-        let mut parts = vec![crate::i18n::t_args(cx, "track.prefix", &[("id", &self.track_id.to_string())])];
-        parts.push(self.track_type.display(cx));
+    pub fn display_text(&self, i18n: &I18n) -> String {
+        let mut parts = vec![i18n.t_args("track.prefix", &[("id", &self.track_id.to_string())])];
+        parts.push(self.track_type.display(i18n));
         if !self.codec_id.is_empty() {
             parts.push(format!("({})", self.codec_id));
         }
@@ -63,24 +63,25 @@ impl MkvTrack {
                     parts.push(format!("{}x{}", self.pixel_width, self.pixel_height));
                 }
             }
-            TrackType::Audio => {
-                if self.audio_sample_rate > 0 {
-                    parts.push(crate::i18n::t_args(cx, "track.audio_info", &[
+            TrackType::Audio if self.audio_sample_rate > 0 => {
+                parts.push(i18n.t_args(
+                    "track.audio_info",
+                    &[
                         ("rate", &self.audio_sample_rate.to_string()),
                         ("channels", &self.audio_channels.to_string()),
-                    ]));
-                }
+                    ],
+                ));
             }
             _ => {}
         }
         if self.delay_ms != 0 {
-            parts.push(crate::i18n::t_args(cx, "track.delay", &[("ms", &self.delay_ms.to_string())]));
+            parts.push(i18n.t_args("track.delay", &[("ms", &self.delay_ms.to_string())]));
         }
         if self.default_flag {
-            parts.push(cx.t("track.flag_default").to_string());
+            parts.push(i18n.t("track.flag_default"));
         }
         if self.forced_flag {
-            parts.push(cx.t("track.flag_forced").to_string());
+            parts.push(i18n.t("track.flag_forced"));
         }
         parts.join(" ")
     }
@@ -91,7 +92,11 @@ impl MkvTrack {
         match cid.as_str() {
             "V_MS/VFW/FOURCC" => "avi",
             "V_MPEG4/ISO/AVC" | "V_MPEG4/ISO/HEVC" => {
-                if cid.contains("HEVC") { "hevc" } else { "h264" }
+                if cid.contains("HEVC") {
+                    "hevc"
+                } else {
+                    "h264"
+                }
             }
             "V_MPEGH/ISO/HEVC" => "hevc",
             "V_VP8" => "ivf",
@@ -113,10 +118,15 @@ impl MkvTrack {
             "S_TEXT/USF" => "usf",
             "S_TEXT/WEBVTT" => "vtt",
             _ => {
-                if cid.starts_with("V_") { "mkv" }
-                else if cid.starts_with("A_") { "mka" }
-                else if cid.starts_with("S_") { "srt" }
-                else { "bin" }
+                if cid.starts_with("V_") {
+                    "mkv"
+                } else if cid.starts_with("A_") {
+                    "mka"
+                } else if cid.starts_with("S_") {
+                    "srt"
+                } else {
+                    "bin"
+                }
             }
         }
     }
@@ -129,8 +139,11 @@ pub struct MkvChapter {
 }
 
 impl MkvChapter {
-    pub fn display_text(&self, cx: &gpui::App) -> String {
-        crate::i18n::t_args(cx, "chapter.display", &[("count", &self.chapter_count.to_string())])
+    pub fn display_text(&self, i18n: &I18n) -> String {
+        i18n.t_args(
+            "chapter.display",
+            &[("count", &self.chapter_count.to_string())],
+        )
     }
 }
 
@@ -144,13 +157,16 @@ pub struct MkvAttachment {
 }
 
 impl MkvAttachment {
-    pub fn display_text(&self, cx: &gpui::App) -> String {
-        crate::i18n::t_args(cx, "attachment.display", &[
-            ("id", &self.id.to_string()),
-            ("name", &self.filename),
-            ("mime", &self.mime_type),
-            ("size", &self.file_size.to_string()),
-        ])
+    pub fn display_text(&self, i18n: &I18n) -> String {
+        i18n.t_args(
+            "attachment.display",
+            &[
+                ("id", &self.id.to_string()),
+                ("name", &self.filename),
+                ("mime", &self.mime_type),
+                ("size", &self.file_size.to_string()),
+            ],
+        )
     }
 }
 
@@ -172,11 +188,11 @@ pub enum MkvSegment {
 }
 
 impl MkvSegment {
-    pub fn display_text(&self, cx: &gpui::App) -> String {
+    pub fn display_text(&self, i18n: &I18n) -> String {
         match self {
-            MkvSegment::Track(t) => t.display_text(cx),
-            MkvSegment::Chapter(c) => c.display_text(cx),
-            MkvSegment::Attachment(a) => a.display_text(cx),
+            MkvSegment::Track(t) => t.display_text(i18n),
+            MkvSegment::Chapter(c) => c.display_text(i18n),
+            MkvSegment::Attachment(a) => a.display_text(i18n),
         }
     }
 }
@@ -221,7 +237,7 @@ impl ExtractionMode {
         ]
     }
 
-    pub fn label(&self, cx: &gpui::App) -> String {
+    pub fn label(&self, i18n: &I18n) -> String {
         let key = match self {
             ExtractionMode::Tracks => "extraction_mode.tracks",
             ExtractionMode::Timecodes => "extraction_mode.timecodes",
@@ -234,23 +250,7 @@ impl ExtractionMode {
             ExtractionMode::Chapters => "extraction_mode.chapters",
             ExtractionMode::Attachments => "extraction_mode.attachments",
         };
-        cx.t(key).to_string()
-    }
-
-    /// Returns the i18n key for this mode (for matching on select).
-    pub fn i18n_key(&self) -> &'static str {
-        match self {
-            ExtractionMode::Tracks => "extraction_mode.tracks",
-            ExtractionMode::Timecodes => "extraction_mode.timecodes",
-            ExtractionMode::Tags => "extraction_mode.tags",
-            ExtractionMode::CueSheet => "extraction_mode.cue_sheet",
-            ExtractionMode::Cues => "extraction_mode.cues",
-            ExtractionMode::TracksAndTimecodes => "extraction_mode.tracks_and_timecodes",
-            ExtractionMode::TracksAndCues => "extraction_mode.tracks_and_cues",
-            ExtractionMode::TracksAndCuesAndTimecodes => "extraction_mode.tracks_cues_timecodes",
-            ExtractionMode::Chapters => "extraction_mode.chapters",
-            ExtractionMode::Attachments => "extraction_mode.attachments",
-        }
+        i18n.t(key)
     }
 }
 
@@ -267,21 +267,13 @@ impl ChapterType {
         &[ChapterType::Xml, ChapterType::Ogm, ChapterType::Cue]
     }
 
-    pub fn label(&self, cx: &gpui::App) -> String {
+    pub fn label(&self, i18n: &I18n) -> String {
         let key = match self {
             ChapterType::Xml => "chapter_type.xml",
             ChapterType::Ogm => "chapter_type.ogm",
             ChapterType::Cue => "chapter_type.cue",
         };
-        cx.t(key).to_string()
-    }
-
-    pub fn i18n_key(&self) -> &'static str {
-        match self {
-            ChapterType::Xml => "chapter_type.xml",
-            ChapterType::Ogm => "chapter_type.ogm",
-            ChapterType::Cue => "chapter_type.cue",
-        }
+        i18n.t(key)
     }
 
     pub fn extension(&self) -> &'static str {
